@@ -10,6 +10,7 @@ export type MainTabParamList = {
 
 export type RootStackParamList = {
   Login: undefined;
+  ForgotPassword: { email?: string } | undefined;
   Search: undefined;
   CreateParking: undefined;
   MyParkings: undefined;

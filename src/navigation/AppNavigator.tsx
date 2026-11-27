@@ -1,6 +1,8 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { LoginScreen } from "../screens/Login";
+import { ForgotPasswordScreen } from "../screens/ForgotPassword/ForgotPasswordScreen";
+import { SessionErrorScreen } from "../screens/SessionError/SessionErrorScreen";
 import { useAuth } from "../context/AuthContext";
 import { PaymentScreen } from "../screens/Payment/PaymentScreen";
 import { ReservationScreen } from "../screens/Reservation";
@@ -28,10 +30,15 @@ export function AppNavigator() {
   const {
     isAuthenticated,
     isLoading,
+    restoreFailed,
   } = useAuth();
 
   if (isLoading) {
     return null;
+  }
+
+  if (restoreFailed && !isAuthenticated) {
+    return <SessionErrorScreen />;
   }
 
   return (
@@ -69,10 +76,13 @@ export function AppNavigator() {
           <Stack.Screen name="EditVehicle" component={EditVehicleScreen} />
         </>
       ) : (
-        <Stack.Screen
-          name="Login"
-          component={LoginScreen}
-        />
+        <>
+          <Stack.Screen
+            name="Login"
+            component={LoginScreen}
+          />
+          <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+        </>
       )}
     </Stack.Navigator>
   );

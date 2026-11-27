@@ -21,3 +21,15 @@ export function confirmPhoneChange(code: string) {
 export function sendSupportRequest(subject: string, message: string) {
   return apiFetch('/users/support', { method: 'POST', body: JSON.stringify({ subject, message }) });
 }
+
+export function deleteMyAccount() {
+  return apiFetch('/users/me', { method: 'DELETE' });
+}
+
+export function requestPasswordReset(email: string) {
+  return apiFetch('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) });
+}
+
+export function resetPassword(email: string, code: string, password: string) {
+  return apiFetch('/auth/reset-password', { method: 'POST', body: JSON.stringify({ email, code, password }) });
+}

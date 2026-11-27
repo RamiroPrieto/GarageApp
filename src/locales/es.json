@@ -1,4 +1,38 @@
 {
+  "session": {
+    "offlineTitle": "Sin conexión",
+    "offlineMessage": "No pudimos conectar con GarageApp. Revisá tu conexión e intentá de nuevo.",
+    "retry": "Reintentar"
+  },
+  "passwordReset": {
+    "title": "Recuperar contraseña",
+    "emailInfo": "Ingresá tu email y te enviamos un código de 6 dígitos.",
+    "codeInfo": "Si el email tiene una cuenta, te enviamos un código. Vence en 15 minutos.",
+    "code": "CÓDIGO",
+    "newPassword": "NUEVA CONTRASEÑA",
+    "send": "Enviar código",
+    "change": "Cambiar contraseña",
+    "invalidCode": "Ingresá el código de 6 dígitos",
+    "done": "Contraseña actualizada. Ya podés ingresar.",
+    "back": "Volver"
+  },
+  "deleteAccount": {
+    "action": "Eliminar cuenta",
+    "title": "Eliminar cuenta",
+    "message": "Se borrarán tus datos personales, vehículos y garages publicados. No se puede deshacer.",
+    "confirm": "Eliminar",
+    "hasCredits": "Todavía tenés créditos. Usalos o escribí a soporte antes de eliminar la cuenta.",
+    "hasReservations": "Tenés reservas en curso. Podés eliminar la cuenta cuando terminen."
+  },
+  "bookingActions": {
+    "cancelPending": "Cancelar reserva",
+    "cancelTitle": "Cancelar reserva",
+    "cancelMessage": "La reserva todavía no está pagada. ¿Querés cancelarla?",
+    "keep": "Volver",
+    "cancelError": "No pudimos cancelar la reserva.",
+    "priceChanged": "El precio cambió: ahora es {{price}}. Revisalo y confirmá de nuevo.",
+    "endsOn": "Termina el {{date}}"
+  },
   "common": {
     "comingSoon": "Próximamente",
     "requestError": "Error en la solicitud",
@@ -37,10 +71,8 @@
     "invalidPhoneCode": "Ingresá el código que recibiste por SMS.",
     "genericError": "Ocurrió un error",
     "googleError": "No se pudo iniciar sesión con Google",
-    "googleInvalidCredential": "Google no devolvió una credencial válida",
-    "appleUnavailable": "Apple Sign-In todavía no está disponible",
-    "appleInvalidCredential": "Apple no devolvió una credencial válida",
-    "appleError": "No se pudo iniciar sesión con Apple"
+    "googleDeveloperError": "La configuración de Google no coincide con esta aplicación. Verificá el package Android, el SHA-1 y el cliente OAuth.",
+    "googleInvalidCredential": "Google no devolvió una credencial válida"
   },
   "tabs": {
     "home": "Home",
@@ -95,6 +127,7 @@
     "insufficientCredits": "No tenés créditos suficientes",
     "paymentCancelled": "El pago fue cancelado.",
     "paymentFailed": "El pago no se pudo completar. Podés intentarlo nuevamente.",
+    "parkingOccupied": "Este parking ya está ocupado en el horario seleccionado. Elegí otro horario.",
     "paymentConfirming": "Confirmando el pago de forma segura...",
     "creditPaymentConfirmTitle": "Confirmar pago con créditos",
     "creditPaymentConfirmAmount": "Vas a pagar {{credits}} créditos. ¿Estás seguro?",
@@ -115,6 +148,10 @@
     "eyebrow": "TUS ESTADÍAS",
     "title": "Mis reservas",
     "empty": "Todavía no tenés reservas",
+    "emptyReceived": "Todavía no recibiste reservas en tus estacionamientos",
+    "mine": "Mis reservas",
+    "received": "En mis garages",
+    "customer": "Cliente: {{name}}",
     "upcoming": "Próximas",
     "previous": "Anteriores",
     "noUpcoming": "No hay reservas programadas",
@@ -125,7 +162,11 @@
     "loadError": "No se pudieron cargar las reservas",
     "start": "Iniciar reserva",
     "startError": "No se pudo iniciar la reserva",
-    "waitingForOwner": "Esperando al dueño",
+    "waitingForOwner": "Reserva iniciada. Esperando que el dueño la inicie.",
+    "waitingForCustomer": "Reserva iniciada. Esperando que el cliente la inicie.",
+    "ownerStartedNeedsYou": "El dueño inició la reserva. Confirmá tu inicio para comenzar.",
+    "customerStartedNeedsYou": "El cliente inició la reserva. Confirmá tu inicio para comenzar.",
+    "starting": "Iniciando...",
     "customerWaiting": "El cliente está esperando tu inicio",
     "bookingStarted": "Reserva iniciada",
     "status": {
@@ -139,6 +180,7 @@
   },
   "upcomingReservation": {
     "eyebrow": "PRÓXIMA RESERVA",
+    "activeEyebrow": "RESERVA EN CURSO",
     "today": "Hoy",
     "close": "Cerrar",
     "vehicle": "Vehículo: {{plate}}"
@@ -292,5 +334,20 @@
     "es": "Español",
     "en": "English",
     "it": "Italiano"
+  },
+  "myParkings": {
+    "title": "Mis estacionamientos", "subtitle": "Gestioná los espacios que publicaste.", "emptyTitle": "Todavía no publicaste estacionamientos", "emptyMessage": "Agregá tu primer espacio para empezar a recibir reservas.", "add": "Agregar estacionamiento", "active": "Activo", "inactive": "Inactivo", "loadError": "No se pudieron cargar tus estacionamientos.", "updateError": "No se pudo actualizar el estado."
+  },
+  "myVehicles": {
+    "title": "Mis vehículos", "subtitle": "Gestioná tus vehículos y elegí el predeterminado.", "emptyTitle": "Todavía no agregaste vehículos", "emptyMessage": "Agregá un vehículo para usarlo en tus reservas.", "add": "Agregar vehículo", "unnamed": "Vehículo sin modelo", "loadError": "No se pudieron cargar tus vehículos.", "defaultError": "No se pudo actualizar el vehículo predeterminado.", "deleteTitle": "Eliminar vehículo", "deleteMessage": "¿Eliminar {{name}} ({{plate}})? Las reservas existentes conservarán su historial.", "deleteError": "No se pudo eliminar el vehículo."
+  },
+  "parkingForm": {
+    "eyebrow": "ANUNCIAR ESPACIO", "title": "Título", "titlePlaceholder": "Ej. Cochera céntrica", "description": "Descripción", "descriptionPlaceholder": "Contá los detalles de tu espacio", "address": "Dirección", "addressPlaceholder": "Calle y número", "city": "Ciudad", "country": "País", "location": "Ubicación", "searchingLocation": "Buscando ubicación...", "locationFound": "Ubicación encontrada", "locationAuto": "Se buscará automáticamente al completar la dirección.", "parkingType": "Tipo de estacionamiento", "pricePerDay": "Precio por día", "maxHeight": "Altura máx. (m)", "maxWidth": "Ancho máx. (m)", "covered": "Estacionamiento cubierto", "coveredDescription": "Indica si el vehículo queda bajo techo.", "required": "Este campo es obligatorio.", "invalidNumber": "Ingresá un valor válido mayor a cero.", "locationInvalid": "El servicio devolvió una ubicación inválida. Intentá nuevamente.", "locationNotFound": "No pudimos encontrar esa dirección. Revisá la dirección, ciudad y país.", "locationWait": "Esperá a que termine la búsqueda de ubicación.", "saveError": "No se pudo guardar el estacionamiento.", "photoTitle": "Foto del estacionamiento", "addPhoto": "Agregar foto", "changePhoto": "Cambiar foto", "photoHint": "Mostrá tu cochera para que las personas puedan reconocerla.", "photoPermission": "Necesitamos permiso para acceder a tus fotos.", "photoTooLarge": "La foto es demasiado grande. Elegí una más liviana."
+  },
+  "parkingManagement": {
+    "createTitle": "Publicar mi estacionamiento", "createSubmit": "Publicar", "createSuccessTitle": "Estacionamiento publicado", "createSuccessMessage": "Tu estacionamiento ya está disponible.", "editTitle": "Editar estacionamiento", "editSubmit": "Guardar cambios", "editSuccessTitle": "Cambios guardados", "editSuccessMessage": "Tu estacionamiento fue actualizado."
+  },
+  "terms": {
+    "title": "Bases y condiciones", "platformTitle": "Uso de la plataforma", "platformText": "GarageApp conecta a conductores con propietarios de espacios de estacionamiento. Al usar la aplicación, aceptás brindar información verdadera y utilizar los espacios reservados únicamente durante el horario confirmado.", "paymentsTitle": "Reservas y pagos", "paymentsText": "Una reserva queda confirmada luego de que el pago sea aprobado. Los créditos y pagos con tarjeta se procesan según el método elegido. La reserva se inicia cuando el cliente y el propietario confirman su inicio en la aplicación.", "responsibilityTitle": "Responsabilidad", "responsibilityText": "Cada usuario es responsable de cumplir las normas del estacionamiento, respetar horarios y mantener una conducta adecuada. El propietario debe mantener la información y disponibilidad de su espacio actualizadas.", "fullTerms": "Ver términos completos", "fullPrivacy": "Ver política de privacidad", "privacyTitle": "Privacidad", "privacyText": "Usamos tus datos para gestionar tu cuenta, reservas, pagos y comunicaciones necesarias del servicio. No compartimos información personal salvo cuando sea necesario para prestar el servicio o cumplir obligaciones legales.", "updated": "Última actualización: octubre de 2026."
   }
 }

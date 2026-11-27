@@ -1,6 +1,7 @@
 import { GoogleSignin, isSuccessResponse } from "@react-native-google-signin/google-signin";
-import * as AppleAuthentication from "expo-apple-authentication";
-import { useEffect, useState } from "react";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useState } from "react";
 import { KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, Text, View } from "react-native";
 
 import { apiFetch } from "../../api/api";
@@ -11,15 +12,19 @@ import { SegmentedControl } from "../../components/SegmentedControl/SegmentedCon
 import { SocialButton } from "../../components/SocialButton";
 import { useAuth } from "../../context/AuthContext";
 import { useI18n } from "../../context/I18nContext";
+import { RootStackParamList } from "../../navigation/navigation.types";
 import { styles } from "./Login.Styles";
 
-GoogleSignin.configure({
-  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-  iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-});
+const googleWebClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
+// The App Store requires an extra privacy-focused login next to Google, so iOS
+// only offers email. Google accounts can set a password with "forgot password".
+const googleLoginAvailable = Platform.OS !== "ios";
+
+if (googleLoginAvailable) GoogleSignin.configure({ webClientId: googleWebClientId });
 
 export function LoginScreen() {
   const { t } = useI18n();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, "Login">>();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -29,12 +34,7 @@ export function LoginScreen() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
-  const [appleAvailable, setAppleAvailable] = useState(false);
-  const { login, loginWithGoogle, loginWithApple } = useAuth();
-
-  useEffect(() => {
-    void AppleAuthentication.isAvailableAsync().then(setAppleAvailable).catch(() => setAppleAvailable(false));
-  }, []);
+  const { login, loginWithGoogle } = useAuth();
 
   const validate = () => {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return t("auth.invalidEmail");
@@ -86,33 +86,10 @@ export function LoginScreen() {
       if (!response.data.idToken) throw new Error(t("auth.googleInvalidCredential"));
       await loginWithGoogle(response.data.idToken);
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : t("auth.googleError"));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleAppleLogin = async () => {
-    if (loading) return;
-    try {
-      setError("");
-      setNotice("");
-      setLoading(true);
-      const credential = await AppleAuthentication.signInAsync({
-        requestedScopes: [
-          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
-          AppleAuthentication.AppleAuthenticationScope.EMAIL,
-        ],
-      });
-      if (!credential.identityToken) throw new Error(t("auth.appleInvalidCredential"));
-      await loginWithApple({
-        idToken: credential.identityToken,
-        firstName: credential.fullName?.givenName ?? undefined,
-        lastName: credential.fullName?.familyName ?? undefined,
-      });
-    } catch (caughtError) {
-      if ((caughtError as { code?: string }).code === "ERR_REQUEST_CANCELED") return;
-      setError(caughtError instanceof Error ? caughtError.message : t("auth.appleError"));
+      const code = (caughtError as { code?: string }).code;
+      setError(code === "10" || code === "DEVELOPER_ERROR"
+        ? t("auth.googleDeveloperError")
+        : caughtError instanceof Error ? caughtError.message : t("auth.googleError"));
     } finally {
       setLoading(false);
     }
@@ -137,22 +114,16 @@ export function LoginScreen() {
         </>}
         <Input label={t("auth.email")} placeholder={t("auth.emailPlaceholder")} keyboardType="email-address" autoCapitalize="none" value={email} onChangeText={setEmail} />
         <PasswordInput label={t("auth.password")} placeholder={t("auth.passwordPlaceholder")} value={password} onChangeText={setPassword} />
-        {/* Password recovery is not available yet. */}
-        {/* {mode === "login" && <Text style={styles.forgotPassword}>{t("auth.forgotPassword")}</Text>} */}
+        {mode === "login" && <Text style={styles.forgotPassword} onPress={() => navigation.navigate("ForgotPassword", { email: email.trim() })}>{t("auth.forgotPassword")}</Text>}
         {error !== "" && <Text style={styles.error}>{error}</Text>}
         {notice !== "" && <Text style={styles.notice}>{notice}</Text>}
         <Button title={mode === "login" ? t("auth.login") : t("auth.register")} loading={loading} onPress={handleSubmit} />
+        {googleLoginAvailable && <>
         <View style={styles.divider}><View style={styles.line} /><Text style={styles.dividerText}>{t("auth.orContinueWith")}</Text><View style={styles.line} /></View>
         <View style={styles.socialRow}>
           <SocialButton provider="google" label={mode === "register" ? t("auth.signUpWithGoogle") : t("auth.continueWithGoogle")} onPress={handleGoogleLogin} disabled={loading} />
-          {appleAvailable && <AppleAuthentication.AppleAuthenticationButton
-            buttonType={mode === "register" ? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
-            buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE}
-            cornerRadius={12}
-            style={styles.appleButton}
-            onPress={handleAppleLogin}
-          />}
         </View>
+        </>}
       </View>
       </ScrollView>
       </KeyboardAvoidingView>

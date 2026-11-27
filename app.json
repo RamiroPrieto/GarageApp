@@ -9,18 +9,18 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "cc.garageapp.app",
-      "usesAppleSignIn": true,
       "config": {
         "googleMapsApiKey": "AIzaSyDZRAKD5aPsUPXWMuTcUgt7E6B5TVv_NiI"
       },
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#5F50EC",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -31,7 +31,10 @@
         "googleMaps": {
           "apiKey": "AIzaSyA0HGKKiYyMx9CewrglXAjdDNhlaaEgttg"
         }
-      }
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -40,26 +43,52 @@
       [
         "@stripe/stripe-react-native",
         {
-          "merchantIdentifier": "merchant.com.garageapp",
+          "merchantIdentifier": [],
           "enableGooglePay": false
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "GarageApp does not use Face ID data."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "GarageApp uses your location to show nearby parking spaces while you use the app.",
+          "locationAlwaysAndWhenInUsePermission": "GarageApp uses your location to show nearby parking spaces while you use the app.",
+          "locationAlwaysPermission": "GarageApp uses your location to show nearby parking spaces while you use the app.",
+          "motionUsagePermission": "GarageApp does not track your motion."
+        }
+      ],
+      "expo-notifications",
       "expo-font",
-      "expo-apple-authentication",
       [
         "expo-image-picker",
         {
-          "photosPermission": "Permitir a GarageApp acceder a tus fotos para actualizar tu perfil."
+          "photosPermission": "GarageApp accesses the photos you choose for your profile and your parking spaces.",
+          "cameraPermission": "GarageApp uses the camera only if you choose to scan your card when paying.",
+          "microphonePermission": "GarageApp does not record audio."
         }
       ],
       "@react-native-community/datetimepicker",
-      "@react-native-google-signin/google-signin"
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.772738185513-ipm77jtpt4dpvpc547tvjlbi9jelcqg0"
+        }
+      ]
     ],
     "extra": {
       "eas": {
         "projectId": "ce126a0e-24ea-4a3c-9961-7688b173477a"
       }
+    },
+    "locales": {
+      "en": "./languages/en.json",
+      "es": "./languages/es.json",
+      "it": "./languages/it.json"
     }
   }
 }

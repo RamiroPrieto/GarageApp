@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import {
   Image,
+  Linking,
   Pressable,
   ScrollView,
   Text,
@@ -16,57 +17,12 @@ import { RootStackParamList } from "../../navigation/navigation.types";
 import { useI18n } from "../../context/I18nContext";
 import { useAuth } from "../../context/AuthContext";
 import { useDialog } from "../../context/DialogContext";
-
-type SettingsRowProps = {
-  title: string;
-  subtitle?: string;
-  value?: string;
-  bordered?: boolean;
-  toggle?: boolean;
-};
-
-function SettingsRow({
-  title,
-  subtitle,
-  value,
-  bordered,
-  toggle,
-}: SettingsRowProps) {
-  return (
-    <View style={[styles.row, bordered && styles.rowBorder]}>
-      <View style={styles.rowText}>
-        <Text style={styles.rowTitle}>{title}</Text>
-
-        {subtitle && (
-          <Text style={styles.rowSubtitle}>{subtitle}</Text>
-        )}
-      </View>
-
-      {toggle ? (
-        <View style={styles.toggle}>
-          <View style={styles.toggleKnob} />
-        </View>
-      ) : (
-        <>
-          {value && (
-            <Text style={styles.rowValue}>{value}</Text>
-          )}
-
-          <Ionicons
-            name="chevron-forward"
-            size={17}
-            color={colors.primary}
-          />
-        </>
-      )}
-    </View>
-  );
-}
+import { deleteMyAccount } from "../../api/users.api";
 
 export function SettingsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { language, setPreference, t } = useI18n();
-  const { logout, user } = useAuth();
+  const { logout, endSession, user } = useAuth();
   const { show } = useDialog();
   const handleLogout = () => {
     show(
@@ -81,6 +37,31 @@ export function SettingsScreen() {
         },
       ]
     );
+  };
+
+  const deleteAccount = async () => {
+    try {
+      await deleteMyAccount();
+      await endSession();
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      show(
+        t("common.error"),
+        code === "ACCOUNT_HAS_CREDITS"
+          ? t("deleteAccount.hasCredits")
+          : code === "ACCOUNT_HAS_RESERVATIONS"
+            ? t("deleteAccount.hasReservations")
+            : t("common.unknownError"),
+        [{ text: t("common.ok") }],
+      );
+    }
+  };
+
+  const confirmDeleteAccount = () => {
+    show(t("deleteAccount.title"), t("deleteAccount.message"), [
+      { text: t("settings.cancel"), style: "cancel" },
+      { text: t("deleteAccount.confirm"), style: "destructive", onPress: () => void deleteAccount() },
+    ]);
   };
 
   const selectLanguage = () => {
@@ -130,19 +111,7 @@ export function SettingsScreen() {
         </Text>
 
         <View style={styles.group}>
-          <SettingsRow
-            title={t("settings.notifications")}
-            subtitle={t("settings.notificationsSubtitle")}
-            toggle
-            bordered
-          />
-
-          <SettingsRow
-            title={t("settings.paymentMethod")}
-            subtitle={t("settings.paymentMethodSubtitle")}
-            bordered
-          />
-
+          <Pressable style={styles.publishParking} onPress={() => void Linking.openSettings()}><View style={styles.rowText}><Text style={styles.rowTitle}>{t("settings.notifications")}</Text><Text style={styles.rowSubtitle}>{t("settings.notificationsSubtitle")}</Text></View><Ionicons name="chevron-forward" size={17} color={colors.primary} /></Pressable>
         </View>
 
         <Text style={styles.sectionLabel}>
@@ -219,6 +188,13 @@ export function SettingsScreen() {
             <Text style={styles.logoutText}>
               {t("settings.logout")}
             </Text>
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.logout, pressed && { opacity: 0.7 }]}
+            onPress={confirmDeleteAccount}
+          >
+            <Ionicons name="trash-outline" size={20} color={colors.danger} />
+            <Text style={styles.logoutText}>{t("deleteAccount.action")}</Text>
           </Pressable>
         </View>
       </ScrollView>

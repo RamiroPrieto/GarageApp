@@ -1,11 +1,11 @@
 import { View, Text, ActivityIndicator, Pressable, TextInput } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { Ionicons } from "@expo/vector-icons";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CompositeNavigationProp, useFocusEffect, useNavigation } from "@react-navigation/native";
 import { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { autocompleteAddresses, getAvailableParkings, getPlaceDetails, PlaceSuggestion, reverseGeocodeLocation } from "../../api/garage.api";
+import { autocompleteAddresses, getNearbyParkings, getPlaceDetails, PlaceSuggestion, reverseGeocodeLocation } from "../../api/garage.api";
 import { Parking } from "../../types/garage.types";
 import { ParkingCard } from "../../components/ParkingCard/ParkingCard";
 import { globalStyles } from "../../theme/global.styles";
@@ -24,9 +24,11 @@ type Coordinates = typeof FALLBACK_LOCATION;
 type HomeNavigationProp = CompositeNavigationProp<BottomTabNavigationProp<MainTabParamList, "Home">, NativeStackNavigationProp<RootStackParamList>>;
 
 function getDefaultReservationWindow() {
-  const startDatetime = new Date();
-  const endDatetime = new Date(startDatetime);
-  endDatetime.setHours(endDatetime.getHours() + 1);
+  // Next quarter of an hour at least five minutes away, so the proposed start is
+  // still in the future while the user reviews and pays.
+  const quarter = 15 * 60 * 1000;
+  const startDatetime = new Date(Math.ceil((Date.now() + 5 * 60 * 1000) / quarter) * quarter);
+  const endDatetime = new Date(startDatetime.getTime() + 60 * 60 * 1000);
   return { startDatetime: startDatetime.toISOString(), endDatetime: endDatetime.toISOString() };
 }
 
@@ -48,21 +50,26 @@ export function HomeScreen() {
   const { t, language } = useI18n();
   const { user, refreshUser } = useAuth();
   const { location, error } = useUserLocation();
-  const mapLocation = searchLocation ?? location ?? (error ? FALLBACK_LOCATION : null);
-  const reservationWindow = useMemo(() => getDefaultReservationWindow(), []);
+  // Render the map immediately. Requests wait for a real/cached GPS coordinate
+  // (or an explicit location failure), avoiding unnecessary fallback queries.
+  const mapLocation = searchLocation ?? location ?? FALLBACK_LOCATION;
+  const resultsLocation = searchLocation ?? location ?? (error ? FALLBACK_LOCATION : null);
 
   useEffect(() => {
-    if (!mapLocation) return;
-    void getAvailableParkings(reservationWindow.startDatetime, reservationWindow.endDatetime, mapLocation.latitude, mapLocation.longitude, 5)
+    if (!resultsLocation) return;
+    // Do not remove a parking from Home merely because it is booked during the
+    // default one-hour window. Availability is validated on the selected dates
+    // by the reservation endpoint when the user actually books.
+    void getNearbyParkings(resultsLocation.latitude, resultsLocation.longitude, 5)
       .then(setParkings)
       .catch((loadError) => console.log("ERROR CARGANDO PARKINGS:", loadError));
-  }, [mapLocation, reservationWindow]);
+  }, [resultsLocation?.latitude, resultsLocation?.longitude]);
 
   useEffect(() => {
-    if (!mapLocation) return;
+    if (!resultsLocation) return;
     let active = true;
     setMapLocationLabel(null);
-    void reverseGeocodeLocation(mapLocation)
+    void reverseGeocodeLocation(resultsLocation)
       .then(({ city, country }) => {
         if (active) setMapLocationLabel(`${city}, ${country}`.toUpperCase());
       })
@@ -70,7 +77,12 @@ export function HomeScreen() {
         if (active) setMapLocationLabel(null);
       });
     return () => { active = false; };
-  }, [mapLocation?.latitude, mapLocation?.longitude]);
+  }, [resultsLocation?.latitude, resultsLocation?.longitude]);
+
+  useEffect(() => {
+    if (!location || searchLocation) return;
+    mapRef.current?.animateToRegion({ ...location, latitudeDelta: 0.02, longitudeDelta: 0.02 }, 350);
+  }, [location?.latitude, location?.longitude, searchLocation]);
 
   useEffect(() => {
     if (!searchOpen || addressQuery.trim().length < 3) {
@@ -99,11 +111,15 @@ export function HomeScreen() {
     return () => { active = false; clearTimeout(timeout); };
   }, [addressQuery, searchOpen, mapLocation, language]);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
+    void refreshUser().catch(() => undefined);
     void getUpcomingReservation().then(setUpcomingReservation)
       .catch((loadError) => console.log("ERROR CARGANDO PRÓXIMA RESERVA:", loadError));
-  }, []);
-  useFocusEffect(useCallback(() => { void refreshUser().catch(() => undefined); }, [refreshUser]));
+  }, [refreshUser]));
+
+  useEffect(() => {
+    setUpcomingDismissed(false);
+  }, [upcomingReservation?.id, upcomingReservation?.status]);
 
   const selectAddress = async (suggestion: PlaceSuggestion) => {
     try {
@@ -119,7 +135,6 @@ export function HomeScreen() {
     finally { setSelectingAddress(false); }
   };
 
-  if (!mapLocation) return <View style={[globalStyles.map, globalStyles.center]}><ActivityIndicator size="large" color={colors.primary} /></View>;
   return <View style={globalStyles.map}>
     <MapView ref={mapRef} style={{ flex: 1 }} provider={PROVIDER_GOOGLE} mapType="standard" initialRegion={{ ...mapLocation, latitudeDelta: 0.02, longitudeDelta: 0.02 }}>
       {parkings.map((parking) => <Marker key={parking.id} coordinate={{ latitude: Number(parking.latitude), longitude: Number(parking.longitude) }} onPress={() => setSelectedParking(parking)} pinColor={colors.primary} />)}
@@ -136,7 +151,7 @@ export function HomeScreen() {
         </View>}
       </View> : <><View><Text style={styles.city}>{mapLocationLabel ?? ""}</Text><Text style={styles.title}>{t("home.nearbyParking")}</Text></View><View style={styles.headerActions}><Pressable style={styles.creditsButton} onPress={() => navigation.navigate("BuyCredits")}><Text style={styles.creditsText}>🪙 {user?.creditBalance ?? 0}</Text><Text style={styles.creditsPlus}>+</Text></Pressable><Pressable style={styles.searchButton} onPress={() => setSearchOpen(true)}><Ionicons name="search-outline" size={20} color={colors.textSecondary} /></Pressable></View></>}
     </View>
-    {selectedParking && <ParkingCard parking={selectedParking} onClose={() => setSelectedParking(null)} onReserve={(parking) => navigation.navigate("Reservation", { parking, startDatetime: reservationWindow.startDatetime, endDatetime: reservationWindow.endDatetime })} />}
-    {upcomingReservation && !upcomingDismissed && !selectedParking && <UpcomingReservationCard reservation={upcomingReservation} onClose={() => setUpcomingDismissed(true)} onPress={() => navigation.navigate("Reservations", { reservationId: upcomingReservation.id })} />}
+    {selectedParking && <ParkingCard parking={selectedParking} onClose={() => setSelectedParking(null)} onReserve={(parking) => navigation.navigate("Reservation", { parking, ...getDefaultReservationWindow() })} />}
+    {upcomingReservation && !upcomingDismissed && !selectedParking && <UpcomingReservationCard reservation={upcomingReservation} onClose={() => setUpcomingDismissed(true)} onPress={() => navigation.navigate("BookingDetails", { reservationId: upcomingReservation.id })} />}
   </View>;
 }

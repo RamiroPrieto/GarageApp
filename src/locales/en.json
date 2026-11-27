@@ -1,4 +1,38 @@
 {
+  "session": {
+    "offlineTitle": "No connection",
+    "offlineMessage": "We couldn't reach GarageApp. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "passwordReset": {
+    "title": "Reset password",
+    "emailInfo": "Enter your email and we'll send you a 6-digit code.",
+    "codeInfo": "If the email has an account, we sent it a code. It expires in 15 minutes.",
+    "code": "CODE",
+    "newPassword": "NEW PASSWORD",
+    "send": "Send code",
+    "change": "Change password",
+    "invalidCode": "Enter the 6-digit code",
+    "done": "Password updated. You can now log in.",
+    "back": "Back"
+  },
+  "deleteAccount": {
+    "action": "Delete account",
+    "title": "Delete account",
+    "message": "Your personal data, vehicles and published parkings will be erased. This cannot be undone.",
+    "confirm": "Delete",
+    "hasCredits": "You still have credits. Use them or contact support before deleting your account.",
+    "hasReservations": "You have ongoing bookings. You can delete your account once they end."
+  },
+  "bookingActions": {
+    "cancelPending": "Cancel booking",
+    "cancelTitle": "Cancel booking",
+    "cancelMessage": "This booking has not been paid yet. Do you want to cancel it?",
+    "keep": "Back",
+    "cancelError": "We couldn't cancel the booking.",
+    "priceChanged": "The price changed: it is now {{price}}. Check it and confirm again.",
+    "endsOn": "Ends on {{date}}"
+  },
   "common": {
     "comingSoon": "Coming soon",
     "requestError": "Request error",
@@ -37,10 +71,8 @@
     "invalidPhoneCode": "Enter the code you received by SMS.",
     "genericError": "Something went wrong",
     "googleError": "Unable to sign in with Google",
-    "googleInvalidCredential": "Google did not return a valid credential",
-    "appleUnavailable": "Apple Sign-In is not available yet",
-    "appleInvalidCredential": "Apple did not return a valid credential",
-    "appleError": "Could not sign in with Apple"
+    "googleDeveloperError": "Google is not configured for this app. Check the Android package, SHA-1 certificate, and OAuth client.",
+    "googleInvalidCredential": "Google did not return a valid credential"
   },
   "tabs": {
     "home": "Home",
@@ -95,6 +127,7 @@
     "insufficientCredits": "You don't have enough credits",
     "paymentCancelled": "Payment was cancelled.",
     "paymentFailed": "Payment could not be completed. Please try again.",
+    "parkingOccupied": "This parking is already occupied during the selected time. Choose a different time.",
     "paymentConfirming": "Confirming your payment securely...",
     "creditPaymentConfirmTitle": "Confirm credit payment",
     "creditPaymentConfirmAmount": "You will pay {{credits}} credits. Are you sure?",
@@ -115,6 +148,10 @@
     "eyebrow": "YOUR STAYS",
     "title": "My bookings",
     "empty": "You don’t have any bookings yet",
+    "emptyReceived": "You don’t have bookings in your parkings yet",
+    "mine": "My bookings",
+    "received": "At my parkings",
+    "customer": "Customer: {{name}}",
     "upcoming": "Upcoming",
     "previous": "Previous",
     "noUpcoming": "No upcoming bookings",
@@ -125,7 +162,11 @@
     "loadError": "Unable to load bookings",
     "start": "Start booking",
     "startError": "Unable to start the booking",
-    "waitingForOwner": "Waiting for owner",
+    "waitingForOwner": "Booking acknowledged. Waiting for the owner to start it.",
+    "waitingForCustomer": "Booking acknowledged. Waiting for the customer to start it.",
+    "ownerStartedNeedsYou": "The owner started the booking. Confirm your start to begin.",
+    "customerStartedNeedsYou": "The customer started the booking. Confirm your start to begin.",
+    "starting": "Starting...",
     "customerWaiting": "The customer is waiting for you to start",
     "bookingStarted": "Booking started",
     "status": {
@@ -139,6 +180,7 @@
   },
   "upcomingReservation": {
     "eyebrow": "UPCOMING BOOKING",
+    "activeEyebrow": "BOOKING IN PROGRESS",
     "today": "Today",
     "close": "Close",
     "vehicle": "Vehicle: {{plate}}"
@@ -292,5 +334,20 @@
     "es": "Español",
     "en": "English",
     "it": "Italiano"
+  },
+  "myParkings": {
+    "title": "My parking spaces", "subtitle": "Manage the spaces you published.", "emptyTitle": "You have not published any parking spaces yet", "emptyMessage": "Add your first space to start receiving bookings.", "add": "Add parking space", "active": "Active", "inactive": "Inactive", "loadError": "Your parking spaces could not be loaded.", "updateError": "The status could not be updated."
+  },
+  "myVehicles": {
+    "title": "My vehicles", "subtitle": "Manage your vehicles and choose a default one.", "emptyTitle": "You have not added any vehicles yet", "emptyMessage": "Add a vehicle to use in your bookings.", "add": "Add vehicle", "unnamed": "Vehicle without model", "loadError": "Your vehicles could not be loaded.", "defaultError": "The default vehicle could not be updated.", "deleteTitle": "Delete vehicle", "deleteMessage": "Delete {{name}} ({{plate}})? Existing bookings will keep their history.", "deleteError": "The vehicle could not be deleted."
+  },
+  "parkingForm": {
+    "eyebrow": "LIST A SPACE", "title": "Title", "titlePlaceholder": "E.g. Central garage", "description": "Description", "descriptionPlaceholder": "Tell people about your space", "address": "Address", "addressPlaceholder": "Street and number", "city": "City", "country": "Country", "location": "Location", "searchingLocation": "Finding location...", "locationFound": "Location found", "locationAuto": "It will be found automatically after completing the address.", "parkingType": "Parking type", "pricePerDay": "Price per day", "maxHeight": "Max. height (m)", "maxWidth": "Max. width (m)", "covered": "Covered parking", "coveredDescription": "Indicates whether the vehicle is under cover.", "required": "This field is required.", "invalidNumber": "Enter a valid value greater than zero.", "locationInvalid": "The service returned an invalid location. Try again.", "locationNotFound": "We could not find that address. Check the address, city, and country.", "locationWait": "Wait for the location search to finish.", "saveError": "The parking space could not be saved.", "photoTitle": "Parking photo", "addPhoto": "Add photo", "changePhoto": "Change photo", "photoHint": "Show your parking space so people can recognize it.", "photoPermission": "We need permission to access your photos.", "photoTooLarge": "The photo is too large. Choose a smaller one."
+  },
+  "parkingManagement": {
+    "createTitle": "List my parking space", "createSubmit": "Publish", "createSuccessTitle": "Parking space published", "createSuccessMessage": "Your parking space is now available.", "editTitle": "Edit parking space", "editSubmit": "Save changes", "editSuccessTitle": "Changes saved", "editSuccessMessage": "Your parking space was updated."
+  },
+  "terms": {
+    "title": "Terms and conditions", "platformTitle": "Using the platform", "platformText": "GarageApp connects drivers with owners of parking spaces. By using the app, you agree to provide accurate information and use booked spaces only during the confirmed schedule.", "paymentsTitle": "Bookings and payments", "paymentsText": "A booking is confirmed after payment is approved. Credits and card payments are processed using the selected method. The booking starts when the customer and owner both confirm it in the app.", "responsibilityTitle": "Responsibility", "responsibilityText": "Each user is responsible for following parking rules, respecting schedules, and behaving appropriately. Owners must keep their space information and availability up to date.", "fullTerms": "Read the full terms", "fullPrivacy": "Read the privacy policy", "privacyTitle": "Privacy", "privacyText": "We use your data to manage your account, bookings, payments, and service communications. We do not share personal information unless needed to provide the service or comply with legal obligations.", "updated": "Last updated: October 2026."
   }
 }

@@ -19,6 +19,14 @@ export type CreateParkingDto = {
   maxWidth?: number;
   covered?: boolean;
   parkingType: ParkingType;
+  coverPhoto?: string;
+};
+
+export type ParkingPhoto = {
+  id: number;
+  imageUrl: string;
+  displayOrder: number | null;
+  isCover: boolean;
 };
 
 export interface Parking {
@@ -43,4 +51,5 @@ export interface Parking {
   availableSince: string | null;
   createdAt: string;
   updatedAt: string;
+  photos?: ParkingPhoto[];
 }

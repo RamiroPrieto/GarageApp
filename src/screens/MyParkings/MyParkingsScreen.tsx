@@ -28,11 +28,11 @@ export function MyParkingsScreen({ navigation }: Props) {
       setError(null);
       setParkings(await getMyParkings());
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : "No se pudieron cargar tus estacionamientos.");
+      setError(caughtError instanceof Error ? caughtError.message : t("myParkings.loadError"));
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useFocusEffect(useCallback(() => { void loadParkings(); }, [loadParkings]));
 
@@ -44,21 +44,21 @@ export function MyParkingsScreen({ navigation }: Props) {
       await updateParkingActive(parking.id, active);
     } catch (caughtError) {
       setParkings(previous);
-      setError(caughtError instanceof Error ? caughtError.message : "No se pudo actualizar el estado.");
+      setError(caughtError instanceof Error ? caughtError.message : t("myParkings.updateError"));
     } finally {
       setUpdatingId(null);
     }
   };
 
-  const addButton = <Pressable style={styles.addButton} onPress={() => navigation.navigate("CreateParking")}><Text style={styles.addText}>+ Agregar estacionamiento</Text></Pressable>;
+  const addButton = <Pressable style={styles.addButton} onPress={() => navigation.navigate("CreateParking")}><Text style={styles.addText}>+ {t("myParkings.add")}</Text></Pressable>;
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.header}><Pressable onPress={() => navigation.goBack()} style={styles.backButton} accessibilityLabel="Volver"><Ionicons name="arrow-back" size={22} color={colors.text} /></Pressable><View><Text style={styles.title}>Mis estacionamientos</Text><Text style={styles.subtitle}>Gestioná los espacios que publicaste.</Text></View></View>
-        {isLoading ? <View style={styles.empty}><ActivityIndicator size="large" color={colors.primary} /></View> : parkings.length === 0 ? <View style={styles.empty}><Ionicons name="car-outline" size={44} color={colors.textSecondary} /><Text style={styles.emptyTitle}>Todavía no publicaste estacionamientos</Text><Text style={styles.emptyText}>Agregá tu primer espacio para empezar a recibir reservas.</Text>{addButton}</View> : <>
+        <View style={styles.header}><Pressable onPress={() => navigation.goBack()} style={styles.backButton} accessibilityLabel={t("management.back")}><Ionicons name="arrow-back" size={22} color={colors.text} /></Pressable><View><Text style={styles.title}>{t("myParkings.title")}</Text><Text style={styles.subtitle}>{t("myParkings.subtitle")}</Text></View></View>
+        {isLoading ? <View style={styles.empty}><ActivityIndicator size="large" color={colors.primary} /></View> : parkings.length === 0 ? <View style={styles.empty}><Ionicons name="car-outline" size={44} color={colors.textSecondary} /><Text style={styles.emptyTitle}>{t("myParkings.emptyTitle")}</Text><Text style={styles.emptyText}>{t("myParkings.emptyMessage")}</Text>{addButton}</View> : <>
           {error && <Text style={styles.error}>{error}</Text>}
-          {parkings.map((parking) => <View key={parking.id} style={styles.card}><Text style={styles.cardTitle}>{parking.title}</Text><Text style={styles.address}>{[parking.address, parking.city, parking.country].filter(Boolean).join(", ")}</Text><Text style={styles.price}>{formatCurrency(parking.pricePerHour, parking.currency, dateLocale)} {t("parking.perHour")}</Text><View style={styles.actions}><View style={styles.switchRow}><Text style={styles.activeLabel}>{parking.active ? "Activo" : "Inactivo"}</Text><Switch value={parking.active} onValueChange={(value) => void changeActive(parking, value)} disabled={updatingId === parking.id} trackColor={{ false: colors.border, true: colors.primary }} thumbColor={colors.text} /></View><Pressable style={styles.editButton} onPress={() => navigation.navigate("EditParking", { parking })}><Text style={styles.editText}>Editar</Text></Pressable></View><Pressable style={styles.reservationsButton} onPress={() => navigation.navigate("OwnerBookings")}><Text style={styles.reservationsText}>{t("management.reservations")}</Text></Pressable></View>)}
+          {parkings.map((parking) => <View key={parking.id} style={styles.card}><Text style={styles.cardTitle}>{parking.title}</Text><Text style={styles.address}>{[parking.address, parking.city, parking.country].filter(Boolean).join(", ")}</Text><Text style={styles.price}>{formatCurrency(parking.pricePerHour, parking.currency, dateLocale)} {t("parking.perHour")}</Text><View style={styles.actions}><View style={styles.switchRow}><Text style={styles.activeLabel}>{parking.active ? t("myParkings.active") : t("myParkings.inactive")}</Text><Switch value={parking.active} onValueChange={(value) => void changeActive(parking, value)} disabled={updatingId === parking.id} trackColor={{ false: colors.border, true: colors.primary }} thumbColor={colors.text} /></View><Pressable style={styles.editButton} onPress={() => navigation.navigate("EditParking", { parking })}><Text style={styles.editText}>{t("management.edit")}</Text></Pressable></View><Pressable style={styles.reservationsButton} onPress={() => navigation.navigate("OwnerBookings")}><Text style={styles.reservationsText}>{t("management.reservations")}</Text></Pressable></View>)}
           {addButton}
         </>}
         {!isLoading && parkings.length === 0 && error && <Text style={styles.error}>{error}</Text>}

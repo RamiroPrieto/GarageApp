@@ -8,12 +8,18 @@ if (!configuredApiUrl) {
   throw new Error("EXPO_PUBLIC_API_URL is not configured");
 }
 
-const API_URL = configuredApiUrl.replace(/\/+$/, "");
+export const API_URL = configuredApiUrl.replace(/\/+$/, "");
 
 const TOKEN_KEY = "auth_token";
 
 let authToken: string | null = null;
 let tokenVersion = 0;
+let onUnauthorized: (() => void) | null = null;
+
+// Called when the server rejects the current session.
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  onUnauthorized = handler;
+}
 
 export async function setAuthToken(token: string) {
   tokenVersion += 1;
@@ -53,6 +59,7 @@ export async function apiFetch<T = any>(
   endpoint: string,
   options: RequestInit = {},
 ): Promise<T> {
+  const tokenUsed = authToken;
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };
@@ -90,6 +97,10 @@ export async function apiFetch<T = any>(
   }
 
   if (!response.ok) {
+    // A late answer to an older session must not close a newer one.
+    if (response.status === 401 && tokenUsed && tokenUsed === authToken && !endpoint.startsWith("/auth/")) {
+      onUnauthorized?.();
+    }
     const responseData = data as { message?: string; code?: string } | null;
     const error = new Error(responseData?.message || t("common.requestError"));
     Object.assign(error, { statusCode: response.status, code: responseData?.code });

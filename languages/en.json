@@ -1,0 +1,12 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "GarageApp uses your location to show nearby parking spaces while you use the app.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "GarageApp uses your location to show nearby parking spaces while you use the app.",
+    "NSLocationAlwaysUsageDescription": "GarageApp uses your location to show nearby parking spaces while you use the app.",
+    "NSMotionUsageDescription": "GarageApp does not track your motion.",
+    "NSPhotoLibraryUsageDescription": "GarageApp accesses the photos you choose for your profile and your parking spaces.",
+    "NSCameraUsageDescription": "GarageApp uses the camera only if you choose to scan your card when paying.",
+    "NSMicrophoneUsageDescription": "GarageApp does not record audio.",
+    "NSFaceIDUsageDescription": "GarageApp does not use Face ID data."
+  }
+}

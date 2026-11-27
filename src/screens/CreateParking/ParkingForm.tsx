@@ -1,7 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
 import { useRef, useState } from "react";
 import {
   Alert,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -99,6 +101,9 @@ export function ParkingForm({
   const [coordinates, setCoordinates] = useState<ParkingCoordinates | null>(() => getInitialCoordinates(initialParking));
   const [locationError, setLocationError] = useState<string | null>(null);
   const [requestError, setRequestError] = useState<string | null>(null);
+  const [coverPhoto, setCoverPhoto] = useState<string | null>(
+    () => initialParking?.photos?.find((photo) => photo.isCover)?.imageUrl ?? initialParking?.photos?.[0]?.imageUrl ?? null,
+  );
   const geocodingRequest = useRef(0);
   const resolvedAddress = useRef<string | null>(initialParking ? [initialParking.address, initialParking.city, initialParking.country].join(", ") : null);
 
@@ -140,13 +145,13 @@ export function ParkingForm({
         result.longitude < -180 ||
         result.longitude > 180
       ) {
-        throw new Error("El servicio devolvió una ubicación inválida. Intentá nuevamente.");
+        throw new Error(t("parkingForm.locationInvalid"));
       }
       resolvedAddress.current = locationKey;
       setCoordinates(result);
     } catch (error) {
       if (requestId !== geocodingRequest.current) return;
-      setLocationError(error instanceof Error ? error.message : "No pudimos encontrar esa dirección. Revisá la dirección, ciudad y país.");
+      setLocationError(error instanceof Error ? error.message : t("parkingForm.locationNotFound"));
     } finally {
       if (requestId === geocodingRequest.current) setIsGeocoding(false);
     }
@@ -154,21 +159,48 @@ export function ParkingForm({
 
   const parseOptionalNumber = (value: string) => (value.trim() === "" ? undefined : Number(value));
 
+  const pickCoverPhoto = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      setRequestError(t("parkingForm.photoPermission"));
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.4,
+      base64: true,
+    });
+    const asset = result.assets?.[0];
+    if (result.canceled || !asset?.base64) return;
+
+    const image = `data:${asset.mimeType ?? "image/jpeg"};base64,${asset.base64}`;
+    if (image.length > 2_600_000) {
+      setRequestError(t("parkingForm.photoTooLarge"));
+      return;
+    }
+
+    setCoverPhoto(image);
+    setRequestError(null);
+  };
+
   const handleSubmit = async () => {
     const nextErrors: Partial<Record<keyof FormValues, string>> = {};
     (["title", "address", "city", "country", "pricePerHour"] as Array<keyof FormValues>).forEach((field) => {
-      if (!values[field].trim()) nextErrors[field] = "Este campo es obligatorio.";
+      if (!values[field].trim()) nextErrors[field] = t("parkingForm.required");
     });
     (["pricePerHour", "pricePerDay", "maxHeight", "maxWidth"] as Array<keyof FormValues>).forEach((field) => {
       const number = Number(values[field]);
-      if (values[field].trim() && (!Number.isFinite(number) || number <= 0)) nextErrors[field] = "Ingresá un valor válido mayor a cero.";
+      if (values[field].trim() && (!Number.isFinite(number) || number <= 0)) nextErrors[field] = t("parkingForm.invalidNumber");
     });
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       return;
     }
     if (isGeocoding || !coordinates) {
-      setLocationError(isGeocoding ? "Esperá a que termine la búsqueda de ubicación." : "No pudimos obtener la ubicación. Revisá la dirección, ciudad y país.");
+      setLocationError(isGeocoding ? t("parkingForm.locationWait") : t("parkingForm.locationNotFound"));
       return;
     }
 
@@ -185,6 +217,7 @@ export function ParkingForm({
       parkingType,
     };
     parking.description = values.description.trim();
+    if (coverPhoto) parking.coverPhoto = coverPhoto;
     (["pricePerDay", "maxHeight", "maxWidth"] as const).forEach((field) => {
       const number = parseOptionalNumber(values[field]);
       if (number !== undefined) parking[field] = number;
@@ -196,7 +229,7 @@ export function ParkingForm({
       await onSubmit(parking);
       onSuccess();
     } catch (error) {
-      setRequestError(error instanceof Error ? error.message : "No se pudo guardar el estacionamiento.");
+      setRequestError(error instanceof Error ? error.message : t("parkingForm.saveError"));
     } finally {
       setIsSubmitting(false);
     }
@@ -207,27 +240,33 @@ export function ParkingForm({
       <KeyboardAvoidingView style={styles.safeArea} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView contentContainerStyle={styles.content} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <View style={styles.header}>
-            <Pressable onPress={onBack} style={styles.backButton} accessibilityLabel="Volver"><Ionicons name="arrow-back" size={22} color={colors.text} /></Pressable>
-            <View style={styles.headerText}><Text style={styles.eyebrow}>ANUNCIAR ESPACIO</Text><Text style={styles.title}>{title}</Text></View>
+            <Pressable onPress={onBack} style={styles.backButton} accessibilityLabel={t("management.back")}><Ionicons name="arrow-back" size={22} color={colors.text} /></Pressable>
+            <View style={styles.headerText}><Text style={styles.eyebrow}>{t("parkingForm.eyebrow")}</Text><Text style={styles.title}>{title}</Text></View>
           </View>
-          <Input label="Título *" value={values.title} onChangeText={(value) => updateValue("title", value)} error={errors.title} placeholder="Ej. Cochera céntrica" />
-          <Input label="Descripción" value={values.description} onChangeText={(value) => updateValue("description", value)} placeholder="Contá los detalles de tu espacio" multiline style={styles.multilineInput} />
-          <Input label="Dirección *" value={values.address} onChangeText={(value) => updateValue("address", value)} onBlur={geocodeAddress} error={errors.address} placeholder="Calle y número" />
-          <Input label="Ciudad *" value={values.city} onChangeText={(value) => updateValue("city", value)} onBlur={geocodeAddress} error={errors.city} placeholder="Ciudad" />
-          <Input label="País *" value={values.country} onChangeText={(value) => updateValue("country", value)} onBlur={geocodeAddress} error={errors.country} placeholder="País" />
-          <Text style={styles.sectionTitle}>Ubicación</Text>
-          {isGeocoding && <Text style={styles.locationHint}>Buscando ubicación...</Text>}
-          {coordinates && <Text style={styles.locationSuccess}>Ubicación encontrada</Text>}
-          {!isGeocoding && !coordinates && !locationError && <Text style={styles.locationHint}>Se buscará automáticamente al completar la dirección.</Text>}
+          <Text style={styles.sectionTitle}>{t("parkingForm.photoTitle")}</Text>
+          <Pressable style={styles.photoPicker} onPress={() => void pickCoverPhoto()}>
+            {coverPhoto ? <Image source={{ uri: coverPhoto }} style={styles.parkingPhoto} /> : <View style={styles.photoPlaceholder}><Ionicons name="image-outline" size={28} color={colors.primary} /><Text style={styles.photoPlaceholderText}>{t("parkingForm.addPhoto")}</Text></View>}
+            {coverPhoto && <View style={styles.photoBadge}><Text style={styles.photoBadgeText}>{t("parkingForm.changePhoto")}</Text></View>}
+          </Pressable>
+          <Text style={styles.photoHint}>{t("parkingForm.photoHint")}</Text>
+          <Input label={`${t("parkingForm.title")} *`} value={values.title} onChangeText={(value) => updateValue("title", value)} error={errors.title} placeholder={t("parkingForm.titlePlaceholder")} />
+          <Input label={t("parkingForm.description")} value={values.description} onChangeText={(value) => updateValue("description", value)} placeholder={t("parkingForm.descriptionPlaceholder")} multiline style={styles.multilineInput} />
+          <Input label={`${t("parkingForm.address")} *`} value={values.address} onChangeText={(value) => updateValue("address", value)} onBlur={geocodeAddress} error={errors.address} placeholder={t("parkingForm.addressPlaceholder")} />
+          <Input label={`${t("parkingForm.city")} *`} value={values.city} onChangeText={(value) => updateValue("city", value)} onBlur={geocodeAddress} error={errors.city} placeholder={t("parkingForm.city")} />
+          <Input label={`${t("parkingForm.country")} *`} value={values.country} onChangeText={(value) => updateValue("country", value)} onBlur={geocodeAddress} error={errors.country} placeholder={t("parkingForm.country")} />
+          <Text style={styles.sectionTitle}>{t("parkingForm.location")}</Text>
+          {isGeocoding && <Text style={styles.locationHint}>{t("parkingForm.searchingLocation")}</Text>}
+          {coordinates && <Text style={styles.locationSuccess}>{t("parkingForm.locationFound")}</Text>}
+          {!isGeocoding && !coordinates && !locationError && <Text style={styles.locationHint}>{t("parkingForm.locationAuto")}</Text>}
           {locationError && <Text style={styles.requestError}>{locationError}</Text>}
-          <Text style={styles.sectionTitle}>Tipo de estacionamiento *</Text>
+          <Text style={styles.sectionTitle}>{t("parkingForm.parkingType")} *</Text>
           <View style={styles.typeOptions}>{parkingTypes.map((type) => <Pressable key={type} style={[styles.typeOption, parkingType === type && styles.typeOptionSelected]} onPress={() => setParkingType(type)}><Text style={[styles.typeText, parkingType === type && styles.typeTextSelected]}>{type}</Text></Pressable>)}</View>
           <Text style={styles.sectionTitle}>{t("management.currency")}</Text>
           <View style={styles.typeOptions}>{(["EUR", "USD"] as Currency[]).map((value) => <Pressable key={value} style={[styles.typeOption, currency === value && styles.typeOptionSelected]} onPress={() => setCurrency(value)}><Text style={[styles.typeText, currency === value && styles.typeTextSelected]}>{value === "EUR" ? "EUR (€)" : "USD ($)"}</Text></Pressable>)}</View>
           <Input label={`${t("management.pricePerHour")} *`} value={values.pricePerHour} onChangeText={(value) => updateValue("pricePerHour", value)} error={errors.pricePerHour} keyboardType="decimal-pad" placeholder="0" />
-          <Input label="Precio por día" value={values.pricePerDay} onChangeText={(value) => updateValue("pricePerDay", value)} error={errors.pricePerDay} keyboardType="decimal-pad" placeholder="0" />
-          <View style={styles.rowInputs}><View style={styles.halfInput}><Input label="Altura máx. (m)" value={values.maxHeight} onChangeText={(value) => updateValue("maxHeight", value)} error={errors.maxHeight} keyboardType="decimal-pad" /></View><View style={styles.halfInput}><Input label="Ancho máx. (m)" value={values.maxWidth} onChangeText={(value) => updateValue("maxWidth", value)} error={errors.maxWidth} keyboardType="decimal-pad" /></View></View>
-          <View style={styles.coveredRow}><View><Text style={styles.coveredTitle}>Estacionamiento cubierto</Text><Text style={styles.coveredDescription}>Indica si el vehículo queda bajo techo.</Text></View><Switch value={covered} onValueChange={setCovered} trackColor={{ false: colors.border, true: colors.primary }} thumbColor={colors.text} /></View>
+          <Input label={t("parkingForm.pricePerDay")} value={values.pricePerDay} onChangeText={(value) => updateValue("pricePerDay", value)} error={errors.pricePerDay} keyboardType="decimal-pad" placeholder="0" />
+          <View style={styles.rowInputs}><View style={styles.halfInput}><Input label={t("parkingForm.maxHeight")} value={values.maxHeight} onChangeText={(value) => updateValue("maxHeight", value)} error={errors.maxHeight} keyboardType="decimal-pad" /></View><View style={styles.halfInput}><Input label={t("parkingForm.maxWidth")} value={values.maxWidth} onChangeText={(value) => updateValue("maxWidth", value)} error={errors.maxWidth} keyboardType="decimal-pad" /></View></View>
+          <View style={styles.coveredRow}><View><Text style={styles.coveredTitle}>{t("parkingForm.covered")}</Text><Text style={styles.coveredDescription}>{t("parkingForm.coveredDescription")}</Text></View><Switch value={covered} onValueChange={setCovered} trackColor={{ false: colors.border, true: colors.primary }} thumbColor={colors.text} /></View>
           {requestError && <Text style={styles.requestError}>{requestError}</Text>}
           <Button title={submitLabel} onPress={handleSubmit} loading={isSubmitting} disabled={isGeocoding || !coordinates} />
         </ScrollView>

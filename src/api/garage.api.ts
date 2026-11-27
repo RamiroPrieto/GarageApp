@@ -53,6 +53,16 @@ export async function getParkings(): Promise<Parking[]> {
   return apiFetch("/parkings");
 }
 
+export async function getNearbyParkings(
+  latitude: number,
+  longitude: number,
+  radius = 5,
+): Promise<Parking[]> {
+  return apiFetch(
+    `/parkings/nearby?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&radius=${encodeURIComponent(radius)}`,
+  );
+}
+
 export async function getMyParkings(): Promise<Parking[]> {
   return apiFetch("/parkings/mine");
 }
